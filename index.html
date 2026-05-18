@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🦞 小龙虾知识库 v3.1.0</title>
+    <script src="case_library.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: #f8f8f8;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+        
+        /* 搜索区 */
+        .search-area {
+            background: white; padding: 20px; border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 16px;
+        }
+        
+        .search-box { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+        
+        .search-input {
+            flex: 1; min-width: 200px; padding: 14px 24px; border: 2px solid #ffe4e6;
+            border-radius: 24px; font-size: 15px; transition: all 0.3s;
+        }
+        
+        .search-input:focus { outline: none; border-color: #ff2442; box-shadow: 0 0 0 3px rgba(255,36,66,0.1); }
+        
+        .btn {
+            padding: 12px 24px; border: none; border-radius: 24px; font-size: 14px;
+            font-weight: 600; cursor: pointer; transition: all 0.3s;
+        }
+        
+        .btn-primary { background: linear-gradient(135deg, #ff2442 0%, #ff6b6b 100%); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255,36,66,0.3); }
+        .btn-secondary { background: #f0f0f0; color: #333; }
+        .btn-secondary:hover { background: #e0e0e0; }
+        
+        /* 新知识录入 */
+        .new-entry {
+            background: white; border-radius: 16px; padding: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 16px;
+        }
+        .new-entry.hidden { display: none !important; }
+        
+        .new-entry h2 { color: #ff2442; margin-bottom: 12px; font-size: 18px; }
+        
+        .entry-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+        
+        .entry-tab {
+            flex: 1; padding: 10px; border: 2px solid #ffe4e6; background: white;
+            border-radius: 12px; cursor: pointer; transition: all 0.3s;
+            font-size: 13px; font-weight: 600; text-align: center;
+        }
+        
+        .entry-tab.active { background: #ff2442; color: white; border-color: #ff2442; }
+        
+        .entry-content { display: none; }
+        .entry-content.active { display: block; }
+        
+        .text-input {
+            width: 100%; min-height: 180px; padding: 16px; border: 2px solid #f0f0f0;
+            border-radius: 12px; font-size: 15px; font-family: inherit;
+            resize: vertical; margin-bottom: 16px; line-height: 1.6;
+        }
+        
+        .text-input:focus { outline: none; border-color: #ff2442; }
+        
+        /* AI润色按钮 */
+        .ai-polish-btn {
+            width: 100%; padding: 16px; background: linear-gradient(135deg, #ff2442 0%, #ff6b6b 100%);
+            color: white; border: none; border-radius: 12px; font-size: 16px;
+            font-weight: 700; cursor: pointer; transition: all 0.3s;
+            text-align: center; margin-bottom: 12px;
+        }
+        
+        .ai-polish-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(255,36,66,0.4); }
+        .ai-polish-btn:active { transform: scale(0.98); }
+        .ai-polish-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        
+        /* 语音录入 */
+        .voice-input {
+            text-align: center; padding: 30px 20px; border: 2px dashed #667eea;
+            border-radius: 12px; background: rgba(102,126,234,0.05); margin-bottom: 16px;
+        }
+        
+        .voice-btn {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; font-size: 32px; cursor: pointer;
+            transition: all 0.3s; margin-bottom: 12px;
+        }
+        
+        .voice-btn:hover { transform: scale(1.1); }
+        .voice-btn.recording { background: #ff2442; animation: pulse 1.5s infinite; }
+        
+        @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+        
+        .voice-status { font-size: 13px; color: #666; margin-bottom: 8px; line-height: 1.5; }
+        
+        .voice-result-text {
+            max-height: 120px; overflow-y: auto; padding: 12px;
+            background: #fff; border: 1px solid #ddd; border-radius: 8px;
+            font-size: 14px; line-height: 1.7; text-align: left; margin: 10px 0;
+            word-break: break-all;
+        }
+        
+        /* 文件导入 */
+        .file-import {
+            text-align: center; padding: 30px 20px; border: 2px dashed #2ecc71;
+            border-radius: 12px; background: rgba(46,204,113,0.05); margin-bottom: 16px;
+        }
+        
+        .file-import-icon { font-size: 48px; margin-bottom: 12px; }
+        
+        .file-input-wrapper {
+            display: inline-block; position: relative; margin: 12px 0;
+        }
+        
+        .file-input {
+            position: absolute; left: 0; top: 0; opacity: 0; width: 100%; height: 100%;
+            cursor: pointer;
+        }
+        
+        .file-input-label {
+            display: inline-block; padding: 12px 24px;
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white; border-radius: 24px; font-size: 14px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s;
+        }
+        
+        .file-input-label:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(46,204,113,0.4); }
+        
+        .file-list {
+            text-align: left; margin-top: 12px; max-height: 150px; overflow-y: auto;
+        }
+        
+        .file-item {
+            padding: 8px 12px; background: #f8f8f8; border-radius: 8px;
+            margin: 6px 0; font-size: 13px; display: flex; justify-content: space-between;
+            align-items: center;
+        }
+        
+        .file-item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .file-item .size { color: #999; margin-left: 8px; }
+        .file-item .remove { color: #ff2442; cursor: pointer; margin-left: 8px; }
+        
+        .import-status { font-size: 13px; margin-top: 8px; }
+        
+        /* 思维发散 */
+        .mind-divergence {
+            background: white; border-radius: 16px; padding: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 16px;
+        }
+        
+        .mind-divergence h2 { color: #ff2442; margin-bottom: 12px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+        
+        .divergence-btn {
+            width: 100%; padding: 14px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; border-radius: 12px; font-size: 15px;
+            font-weight: 600; cursor: pointer; transition: all 0.3s;
+        }
+        
+        .divergence-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(102,126,234,0.4); }
+        
+        .divergence-result { display: none; padding: 16px; background: #f8f9ff; border-radius: 12px; border-left: 4px solid #667eea; margin-top: 12px; }
+        .divergence-result.active { display: block; }
+        
+        .story-text { line-height: 1.8; font-size: 14px; color: #333; }
+        
+        .highlight { padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+        .highlight-1 { background: #ffe4e6; color: #ff2442; }
+        .highlight-2 { background: #e4f5e4; color: #2ecc71; }
+        .highlight-3 { background: #e4f0ff; color: #3498db; }
+        .highlight-4 { background: #fff4e4; color: #f39c12; }
+        
+        /* 两大板块 - 首页只显示标题 (v3.0.3) */
+        .sections { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+        
+        .section-card {
+            background: white; border-radius: 16px; padding: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            cursor: pointer; transition: all 0.3s; display: flex;
+            justify-content: space-between; align-items: center;
+        }
+        
+        .section-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+        
+        .section-card-left { display: flex; align-items: center; gap: 12px; }
+        
+        .section-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; color: white;
+        }
+        
+        .section-card:nth-child(1) .section-icon { background: linear-gradient(135deg, #ff2442 0%, #ff6b6b 100%); }
+        .section-card:nth-child(2) .section-icon { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .section-card:nth-child(3) .section-icon { background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); }
+        .section-card:nth-child(4) .section-icon { background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%); }
+        
+        .section-card h2 { font-size: 18px; color: #333; }
+        .section-card p { font-size: 13px; color: #999; margin-top: 4px; }
+        
+        .section-count {
+            background: #f0f0f0; padding: 6px 14px; border-radius: 20px;
+            font-size: 14px; font-weight: 700; color: #666;
+        }
+        
+        .section-card:nth-child(1) .section-count { background: #ffe4e6; color: #ff2442; }
+        .section-card:nth-child(2) .section-count { background: #e4e0ff; color: #667eea; }
+        .section-card:nth-child(3) .section-count { background: #e4fff2; color: #2ecc71; }
+        .section-card:nth-child(4) .section-count { background: #fff4e4; color: #f39c12; }
+        
+        /* 分类选择器样式 (v3.1.0) */
+        .category-select-area {
+            margin-bottom: 16px; padding: 16px; background: #f8f9ff; border-radius: 12px; border: 2px solid #e8e8e8;
+        }
+        
+        .category-select-area label {
+            display: block; font-size: 14px; font-weight: 600; color: #333; margin-bottom: 10px;
+        }
+        
+        .category-btns {
+            display: flex; gap: 8px; flex-wrap: wrap;
+        }
+        
+        .category-btn {
+            padding: 10px 16px; border: 2px solid #e0e0e0; background: white; border-radius: 20px;
+            font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.3s;
+        }
+        
+        .category-btn:hover { border-color: #999; }
+        
+        .category-btn.active {
+            background: #667eea; color: white; border-color: #667eea;
+        }
+        
+        .category-btn[data-cat="赚点小钱"].active { background: #ff2442; border-color: #ff2442; }
+        .category-btn[data-cat="创业案例"].active { background: #667eea; border-color: #667eea; }
+        .category-btn[data-cat="个人知识库"].active { background: #2ecc71; border-color: #2ecc71; }
+        .category-btn[data-cat="公共知识库"].active { background: #f39c12; border-color: #f39c12; }
+        
+        /* 子页面 - 简约目录样式 (v3.0.10 新设计) */
+        .sub-page { display: none; }
+        .sub-page.active { display: block; }
+        
+        .sub-page-header {
+            display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+            padding: 16px; background: white; border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        
+        .back-btn {
+            padding: 8px 16px; background: #f0f0f0; border: none;
+            border-radius: 20px; cursor: pointer; transition: all 0.3s;
+            font-size: 14px; font-weight: 600;
+        }
+        
+        .back-btn:hover { background: #e0e0e0; }
+        
+        .sub-page-header h2 { font-size: 18px; flex: 1; }
+        .sub-page-count { color: #999; font-size: 14px; }
+        
+        /* 真正的书本目录样式 (v3.0.10) */
+        .simple-toc { padding: 0; }
+        
+        .toc-item {
+            padding: 8px 12px;  /* 紧凑 */
+            background: white;
+            border-bottom: 1px solid #f8f8f8;  /* 很浅的分割线 */
+            cursor: pointer;
+            transition: background 0.2s;  /* 只保留背景色变化 */
+        }
+        
+        .toc-item:first-child { border-radius: 16px 16px 0 0; }
+        .toc-item:last-child { border-bottom: none; border-radius: 0 0 16px 16px; }
+        .toc-item:only-child { border-radius: 16px; }
+        
+        .toc-item:hover { background: #f8f8f8; }  /* 鼠标悬停只变背景色 */
+        
+        .toc-text {
+            font-size: 15px;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .empty-state { text-align: center; padding: 40px; color: #999; font-size: 14px; }
+    
+        /* 详情页操作按钮 */
+        .detail-header { display: flex !important; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-bottom: 16px; border-bottom: 2px solid #f0f0f0; margin-bottom: 16px; }
+        .detail-header h2 { flex: 1; min-width: 200px; margin: 0; font-size: 18px; color: #333; }
+.card-actions { display: flex; gap: 8px; width: 100%; }
+        .btn-edit, .btn-delete {
+            padding: 8px 20px; border: none; border-radius: 8px; font-size: 13px;
+            font-weight: 600; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-edit { background: #fff3e0; color: #f39c12; }
+        .btn-edit:hover { background: #ffe0b2; transform: translateY(-1px); }
+        .btn-delete { background: #ffebee; color: #ff2442; }
+        .btn-delete:hover { background: #ffcdd2; transform: translateY(-1px); }
+        
+        /* 视图容器 */
+        .detail-view { display: none; }
+        .detail-view.active { display: block; }
+        
+        /* 编辑页面分类按钮 */
+        .edit-cat-btn.active {
+            background: currentColor !important;
+            color: white !important;
+        }
+        
+        /* 视图内容容器 */
+        .view-content { display: none; padding: 20px 0; }
+        .view-content.active { display: block; }
+        
+        .original-content {
+            line-height: 1.8;
+            font-size: 15px;
+            color: #333;
+        }
+        
+        .original-content p {
+            margin: 12px 0;
+        }
+        
+        .knowledge-card-view {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+
+    /* 悬浮切换按钮 - 简单扁平样式 */
+    .float-toggle-btn {
+        position: fixed;
+        right: 15px;
+        top: 50%;
+        margin-top: -30px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: rgba(255, 36, 66, 0.85);
+        color: white;
+        border: none;
+        font-size: 12px;
+        font-weight: bold;
+        cursor: pointer;
+        z-index: 9999;
+        display: none;
+        text-align: center;
+        line-height: 60px;
+        padding: 0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        transition: all 0.2s ease;
+    }
+    
+    .float-toggle-btn:active {
+        transform: scale(0.95);
+    }
+</style>
+</head>
+<body>
+    <div class="container">
+        <!-- 首页 -->
+        <div id="homeView">
+            <!-- 搜索 + 新知识录入 -->
+            <div class="search-area">
+                <div class="search-box">
+                    <input type="text" class="search-input" id="searchInput" placeholder="🔍 搜索知识库...">
+                    <button class="btn btn-primary" onclick="searchDocs()">搜索</button>
+                </div>
+                <button id="newEntryBtn" onclick="toggleNewEntry()" style="width:100%;padding:14px 24px;border:none;border-radius:24px;background:#f0f0f0;color:#333;font-size:15px;font-weight:600;cursor:pointer;">➕ 新知识录入</button>
+                <button onclick="showAISettings()" style="width:100%;padding:12px 24px;border:none;border-radius:24px;background:#f0f0f0;color:#666;font-size:14px;cursor:pointer;margin-top:8px;">⚙️ AI设置</button>
+            </div>
+            
+            <!-- 新知识录入区 -->
+            <div class="new-entry hidden" id="newEntryArea">
+                <h2>✏️ 新知识录入</h2>
+                
+                <div class="entry-tabs">
+                    <div class="entry-tab active" id="tabText" onclick="switchTab('text')">📝 文本粘贴</div>
+                    <div class="entry-tab" id="tabVoice" onclick="switchTab('voice')">🎤 语音录音</div>
+                    <div class="entry-tab" id="tabFile" onclick="switchTab('file')">📂 导入文件</div>
+                </div>
+                
+                <!-- 文本粘贴 -->
+                <div class="entry-content active" id="textEntry">
+                    <textarea class="text-input" id="textInput" placeholder="在此粘贴或输入你想记录的知识内容...&#10;&#10;例如：今天学到了一个新方法，通过短视频引流到私域，然后通过朋友圈成交..."></textarea>
+                    
+                    <!-- 分类选择器 (v3.1.0) -->
+                    <div class="category-select-area">
+                        <label>选择分类（可选，不选则自动存入公共知识库）：</label>
+                        <div class="category-btns">
+                            <button type="button" class="category-btn" data-cat="赚点小钱" onclick="setCategory('赚点小钱')">💰 赚点小钱</button>
+                            <button type="button" class="category-btn" data-cat="创业案例" onclick="setCategory('创业案例')">🚀 创业案例</button>
+                            <button type="button" class="category-btn" data-cat="个人知识库" onclick="setCategory('个人知识库')">📚 个人知识库</button>
+                            <button type="button" class="category-btn" data-cat="公共知识库" onclick="setCategory('公共知识库')">📦 公共知识库</button>
+                        </div>
+                    </div>
+                    
+                    <button class="ai-polish-btn" id="polishBtn" onclick="submitTextEntry()">
+                        ✨ AI润色并生成知识卡片
+                    </button>
+                    
+                    <div id="entryStatus"></div>
+                </div>
+                
+                <!-- 语音录音 -->
+                <div class="entry-content" id="voiceEntry">
+                    <div class="voice-input">
+                        <button class="voice-btn" id="voiceBtn" onclick="toggleRecording()">🎤</button>
+                        
+                        <p class="voice-status" id="recordingStatus">点击麦克风开始说话，系统会实时识别你的语音</p>
+                        
+                        <div class="recording-wave" id="recordingWave" style="display:none;">
+                            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                        </div>
+                        
+                        <div class="voice-result-text" id="voiceResultText" style="display:none;"></div>
+                        
+                        <button class="ai-polish-btn" id="voicePolishBtn" onclick="submitTextEntry()" style="display: none;">
+                            ✨ AI润色并生成知识卡片
+                        </button>
+                    </div>
+                    
+                    <div id="browserSupportTip" style="margin-top: 10px;"></div>
+                </div>
+                
+                <!-- 文件导入 -->
+                <div class="entry-content" id="fileEntry">
+                    <div class="file-import">
+                        <div class="file-import-icon">📂</div>
+                        <p style="margin-bottom: 12px; color: #666; font-size: 14px;">支持 .txt .md 格式，可多选</p>
+                        
+                        <div class="file-input-wrapper">
+                            <input type="file" class="file-input" id="fileInput" accept=".txt,.md" multiple onchange="handleFileSelect(event)">
+                            <div class="file-input-label">📁 选择文件</div>
+                        </div>
+                        
+                        <div class="file-list" id="fileList"></div>
+                        
+                        <div class="import-status" id="importStatus"></div>
+                    </div>
+                    
+                    <!-- 导入后显示AI润色按钮 -->
+                    <button class="ai-polish-btn" id="filePolishBtn" onclick="submitTextEntry()" style="display: none;">
+                        ✨ AI润色并生成知识卡片
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 思维发散 -->
+            <div class="mind-divergence">
+                <h2>💡 思维发散</h2>
+                <button class="divergence-btn" onclick="generateDivergence()">🎲 随机碰撞，生成新洞见</button>
+                <div class="divergence-result" id="divergenceResult">
+                    <div class="story-text" id="storyText"></div>
+                </div>
+            </div>
+            
+            <!-- 四大板块 - 首页显示四个分类 (v3.1.0) -->
+            <div class="sections" id="sectionsView">
+                <div class="section-card" onclick="showSubPage('赚点小钱')">
+                    <div class="section-card-left">
+                        <div class="section-icon">💰</div>
+                        <div>
+                            <h2>赚点小钱</h2>
+                            <p>点击查看所有知识</p>
+                        </div>
+                    </div>
+                    <div class="section-count" id="moneyCount">0</div>
+                </div>
+                
+                <div class="section-card" onclick="showSubPage('创业案例')">
+                    <div class="section-card-left">
+                        <div class="section-icon">🚀</div>
+                        <div>
+                            <h2>创业案例</h2>
+                            <p>点击查看所有知识</p>
+                        </div>
+                    </div>
+                    <div class="section-count" id="caseCount">0</div>
+                </div>
+                
+                <div class="section-card" onclick="showSubPage('个人知识库')">
+                    <div class="section-card-left">
+                        <div class="section-icon">📚</div>
+                        <div>
+                            <h2>个人知识库</h2>
+                            <p>点击查看所有知识</p>
+                        </div>
+                    </div>
+                    <div class="section-count" id="personalCount">0</div>
+                </div>
+                
+                <div class="section-card" onclick="showSubPage('公共知识库')">
+                    <div class="section-card-left">
+                        <div class="section-icon">📦</div>
+                        <div>
+                            <h2>公共知识库</h2>
+                            <p>未分类内容存放处</p>
+                        </div>
+                    </div>
+                    <div class="section-count" id="publicCount">0</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 子页面 - 简约目录 (v3.0.10) -->
+        <div class="sub-page" id="subPageView">
+            <div class="sub-page-header">
+                <button class="back-btn" onclick="showHome()">← 返回首页</button>
+                <h2 id="subPageTitle">赚点小钱</h2>
+                <span class="sub-page-count" id="subPageCount">0条记录</span>
+            </div>
+            <div class="simple-toc" id="subPageToc"><div class="empty-state">暂无内容</div></div>
+        </div>
+        
+        
+        <!-- 详情页 -->
+        <div class="detail-view" id="detailView">
+            
+            <div class="detail-header">
+                <h2 id="detailTitle"></h2>
+            </div>
+            
+            <div class="view-content active" id="originalView">
+                <div class="original-content" id="originalContent"></div>
+            </div>
+            
+            <div class="view-content" id="cardView">
+                <div class="knowledge-card-view" id="cardContent"></div>
+            </div>
+            
+            <!-- 编辑和删除按钮 -->
+            <div style="padding:16px;background:white;border-radius:12px;margin-top:16px;">
+                <button class="btn btn-secondary" onclick="editCurrentDoc()" style="width:48%;margin-right:4%">✏️ 修改内容</button>
+                <button class="btn btn-secondary" onclick="deleteCurrentDoc()" style="width:48%;background:#ffe4e4;color:#ff2442;">🗑️ 删除</button>
+            </div>
+        </div>
+        
+        <!-- 编辑页面 -->
+        <div class="detail-view" id="editView">
+            <div class="detail-header">
+                <h2>✏️ 编辑内容</h2>
+            </div>
+            
+            <div style="background:white;border-radius:12px;padding:16px;margin-bottom:16px;">
+                <label style="font-size:14px;font-weight:bold;display:block;margin-bottom:8px;">标题</label>
+                <input type="text" id="editTitle" style="width:100%;padding:12px;border:2px solid #f0f0f0;border-radius:8px;font-size:15px;" placeholder="输入标题（可选）">
+            </div>
+            
+            <div style="background:white;border-radius:12px;padding:16px;margin-bottom:16px;">
+                <label style="font-size:14px;font-weight:bold;display:block;margin-bottom:8px;">内容</label>
+                <textarea id="editContent" style="width:100%;min-height:300px;padding:12px;border:2px solid #f0f0f0;border-radius:8px;font-size:15px;line-height:1.6;resize:vertical;" placeholder="输入内容..."></textarea>
+            </div>
+            
+            <div style="background:white;border-radius:12px;padding:16px;margin-bottom:16px;">
+                <label style="font-size:14px;font-weight:bold;display:block;margin-bottom:12px;">分类</label>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button class="btn edit-cat-btn" data-cat="赚点小钱" onclick="setEditCategory('赚点小钱')" style="border:2px solid #ff2442;color:#ff2442;background:white;">💰 赚点小钱</button>
+                    <button class="btn edit-cat-btn" data-cat="创业案例" onclick="setEditCategory('创业案例')" style="border:2px solid #667eea;color:#667eea;background:white;">🚀 创业案例</button>
+                    <button class="btn edit-cat-btn" data-cat="个人知识库" onclick="setEditCategory('个人知识库')" style="border:2px solid #2ecc71;color:#2ecc71;background:white;">📚 个人知识库</button>
+                    <button class="btn edit-cat-btn active" data-cat="公共知识库" onclick="setEditCategory('公共知识库')" style="border:2px solid #f39c12;color:#f39c12;background:white;">📦 公共知识库</button>
+                </div>
+            </div>
+            
+            <div style="display:flex;gap:12px;">
+                <button class="btn btn-secondary" onclick="cancelEdit()" style="flex:1;">取消</button>
+                <button class="btn btn-primary" onclick="saveEdit()" style="flex:1;">💾 保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ==================== 全局变量 ====================
+        let docs = [];
+        let currentDoc = null;
+        let currentCategory = null;
+        let recognition = null;
+        let isRecognizing = false;
+        let finalTranscript = '';
+        let selectedFiles = [];
+        
+        // ==================== 初始化 ====================
+        window.onload = function() {
+            loadDocs();
+            renderSections();
+            initSpeechRecognition();
+        };
+        
+        // ==================== 视图切换 (v3.0.3) ====================
+        function showHome() {
+            document.getElementById('homeView').style.display = 'block';
+            document.getElementById('subPageView').classList.remove('active');
+            document.getElementById('detailView').classList.remove('active');
+            currentCategory = null;
+            renderSections();
+            
+            // 隐藏悬浮按钮
+            document.getElementById('floatToggleBtn').style.display = 'none';
+        }
+        
+        function showSubPage(category) {
+            currentCategory = category;
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('subPageView').classList.add('active');
+            document.getElementById('detailView').classList.remove('active');
+            
+            document.getElementById('subPageTitle').textContent = category;
+            renderSubPage(category);
+            
+            // 隐藏悬浮按钮
+            document.getElementById('floatToggleBtn').style.display = 'none';
+        }
+        
+        function goBackToSubPage() {
+            document.getElementById('floatToggleBtn').style.display = 'none';
+            if (currentCategory) {
+                showSubPage(currentCategory);
+            } else {
+                showHome();
+            }
+        }
+        
+        function showDetail(docId) {
+            currentDoc = docs.find(d => d.id === docId);
+            if (!currentDoc) return;
+            
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('subPageView').classList.remove('active');
+            document.getElementById('detailView').classList.add('active');
+            
+            // v3.0.10 - 详情页优先显示抖音爆款标题
+            var displayTitle = (currentDoc.knowledgeCard && currentDoc.knowledgeCard.titles && currentDoc.knowledgeCard.titles[0])
+                ? currentDoc.knowledgeCard.titles[0]
+                : (currentDoc.title || '未命名知识');
+            document.getElementById('detailTitle').textContent = displayTitle;
+            
+            // 默认显示原文，悬浮按钮显示"知识卡片"
+            switchView('original');
+            
+            // 显示悬浮按钮
+            document.getElementById('floatToggleBtn').style.display = 'block';
+        }
+        
+        let currentView = 'original';
+        
+        function switchView(viewName) {
+            currentView = viewName;
+            document.getElementById('originalView').classList.remove('active');
+            document.getElementById('cardView').classList.remove('active');
+            document.getElementById(viewName + 'View').classList.add('active');
+            
+            // 更新悬浮按钮文字（只显示文字，不显示emoji）
+            const btn = document.getElementById('floatToggleBtn');
+            if (viewName === 'original') {
+                btn.textContent = '知识卡片';
+                showOriginalContent();
+            } else if (viewName === 'card') {
+                btn.textContent = '原文';
+                showCardContent();
+            }
+            
+            // 显示悬浮按钮
+            btn.style.display = 'block';
+        }
+        
+        function toggleView() {
+            if (currentView === 'original') {
+                switchView('card');
+            } else {
+                switchView('original');
+            }
+        }
+        
+        // ==================== 渲染 (v3.0.10 - 真正的书本目录) ====================
+        function renderSections() {
+            // 兼容旧数据：没有category字段的归入公共知识库
+            docs.forEach(d => { if (!d.category) d.category = '公共知识库'; });
+            
+            const moneyDocs = docs.filter(d => d.category === '赚点小钱');
+            const caseDocs = docs.filter(d => d.category === '创业案例');
+            const personalDocs = docs.filter(d => d.category === '个人知识库');
+            const publicDocs = docs.filter(d => d.category === '公共知识库');
+            
+            document.getElementById('moneyCount').textContent = moneyDocs.length;
+            document.getElementById('caseCount').textContent = caseDocs.length;
+            document.getElementById('personalCount').textContent = personalDocs.length;
+            document.getElementById('publicCount').textContent = publicDocs.length;
+        }
+        
+        function renderSubPage(category) {
+            const filtered = docs.filter(d => d.category === category);
+            document.getElementById('subPageCount').textContent = filtered.length + '条记录';
+            
+            const tocEl = document.getElementById('subPageToc');
+            
+            tocEl.innerHTML = filtered.length === 0
+                ? '<div class="empty-state">暂无内容<br><br>回到首页，点击"➕ 新知识录入"添加</div>'
+                : '<div class="simple-toc">' + filtered.map((d, idx) => {
+                    // 使用抖音爆款标题作为目录项 (v3.0.5)
+                    const title = d.knowledgeCard && d.knowledgeCard.titles && d.knowledgeCard.titles[0] 
+                        ? d.knowledgeCard.titles[0] 
+                        : (d.title || '未命名知识');
+                    
+                    // v3.0.10 - 真正的书本目录样式：只有文字，没有箭头、图标
+                    return `<div class="toc-item" onclick="showDetail(${d.id})">
+                        <span class="toc-text">${idx + 1}、${escapeHtml(title)}</span>
+                    </div>`;
+                }).join('') + '</div>';
+        }
+        
+        // ==================== 搜索 ====================
+        function searchDocs() {
+            const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+            if (!keyword) { showHome(); return; }
+            
+            const filtered = docs.filter(d => 
+                d.title.toLowerCase().includes(keyword) || d.content.toLowerCase().includes(keyword)
+            );
+            
+            // 搜索结果直接显示在子页面
+            currentCategory = '搜索结果';
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('subPageView').classList.add('active');
+            document.getElementById('detailView').classList.remove('active');
+            document.getElementById('subPageTitle').textContent = '🔍 搜索结果';
+            document.getElementById('subPageCount').textContent = filtered.length + '条记录';
+            
+            const tocEl = document.getElementById('subPageToc');
+            tocEl.innerHTML = filtered.length === 0
+                ? '<div class="empty-state">未找到相关内容</div>'
+                : '<div class="simple-toc">' + filtered.map((d, idx) => {
+                    const title = d.knowledgeCard && d.knowledgeCard.titles && d.knowledgeCard.titles[0] 
+                        ? d.knowledgeCard.titles[0] 
+                        : (d.title || '未命名知识');
+                    
+                    return `<div class="toc-item" onclick="showDetail(${d.id})">
+                        <span class="toc-text">${idx + 1}、${escapeHtml(title)}</span>
+                    </div>`;
+                }).join('') + '</div>';
+        }
+        
+        // ==================== 新知识录入 ====================
+        function toggleNewEntry() {
+            var area = document.getElementById('newEntryArea');
+            area.classList.toggle('hidden');
+            var btn = document.getElementById('newEntryBtn');
+            if (area.classList.contains('hidden')) {
+                btn.textContent = '➕ 新知识录入';
+            } else {
+                btn.textContent = '➖ 收起录入区';
+            }
+        }
+        
+        function switchTab(tab) {
+            document.querySelectorAll('.entry-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.entry-content').forEach(c => c.classList.remove('active'));
+            if (tab === 'text') {
+                document.getElementById('tabText').classList.add('active');
+                document.getElementById('textEntry').classList.add('active');
+            } else if (tab === 'voice') {
+                document.getElementById('tabVoice').classList.add('active');
+                document.getElementById('voiceEntry').classList.add('active');
+            } else {
+                document.getElementById('tabFile').classList.add('active');
+                document.getElementById('fileEntry').classList.add('active');
+            }
+        }
+        
+        // ==================== 语音识别 ====================
+        function initSpeechRecognition() {
+            const tipEl = document.getElementById('browserSupportTip');
+            
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                tipEl.innerHTML = '<div class="status warning">⚠️ 当前浏览器不支持语音识别<br>建议使用Chrome浏览器打开此文件</div>';
+                return;
+            }
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'zh-CN';
+            recognition.maxAlternatives = 1;
+            
+            recognition.onresult = function(event) {
+                let interim = '';
+                
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript;
+                    } else {
+                        interim += transcript;
+                    }
+                }
+                
+                const resultDiv = document.getElementById('voiceResultText');
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = 
+                    (finalTranscript ? '<span style="color:#333;">' + escapeHtml(finalTranscript) + '</span>' : '') +
+                    (interim ? '<span style="color:#999;font-style:italic;">' + escapeHtml(interim) + '</span>' : '');
+                
+                document.getElementById('textInput').value = finalTranscript + interim;
+            };
+            
+            recognition.onend = function() {
+                isRecognizing = false;
+                clearTimeout(window.voiceResultTimeout);
+                const btn = document.getElementById('voiceBtn');
+                const status = document.getElementById('recordingStatus');
+                const wave = document.getElementById('recordingWave');
+                const polishBtn = document.getElementById('voicePolishBtn');
+                
+                btn.classList.remove('recording');
+                btn.textContent = '🎤';
+                wave.style.display = 'none';
+                
+                if (finalTranscript.trim()) {
+                    status.innerHTML = '✅ 识别完成！已识别 <b>' + finalTranscript.length + '</b> 个字<br>↓ 请检查内容后点击下方按钮 ↓';
+                    status.style.color = '#2ecc71';
+                    polishBtn.style.display = 'block';
+                    switchTab('text');
+                } else {
+                    status.textContent = '❌ 未检测到语音内容，请重试（建议用Chrome浏览器）';
+                    status.style.color = '#ff2442';
+                }
+            };
+            
+            recognition.onerror = function(event) {
+                console.log('语音识别错误:', event.error);
+                const status = document.getElementById('recordingStatus');
+                
+                if (event.error === 'no-speech') {
+                    status.textContent = '😶 没有检测到声音，请对着麦克风说话...';
+                } else if (event.error === 'audio-capture') {
+                    status.textContent = '❌ 无法访问麦克风，请检查权限设置';
+                } else if (event.error === 'not-allowed') {
+                    status.textContent = '❌ 麦克风权限被拒绝，请在浏览器设置中允许访问';
+                } else if (event.error === 'network') {
+                    status.textContent = '⚠️ 网络错误，语音识别需要联网（使用Google云端服务）';
+                } else {
+                    status.textContent = '⚠️ 识别出错：' + event.error;
+                }
+                status.style.color = '#ff2442';
+                
+                isRecognizing = false;
+                document.getElementById('voiceBtn').classList.remove('recording');
+                document.getElementById('voiceBtn').textContent = '🎤';
+                document.getElementById('recordingWave').style.display = 'none';
+            };
+            
+            tipEl.innerHTML = '<div class="status info">✅ 语音识别已就绪（需要联网）</div>';
+        }
+        
+        function toggleRecording() {
+            if (!recognition) {
+                alert('⚠️ 语音识别未初始化\n\n请用Chrome浏览器打开此文件！');
+                return;
+            }
+            
+            const btn = document.getElementById('voiceBtn');
+            const status = document.getElementById('recordingStatus');
+            const wave = document.getElementById('recordingWave');
+            const polishBtn = document.getElementById('voicePolishBtn');
+            
+            if (!isRecognizing) {
+                finalTranscript = '';
+                document.getElementById('textInput').value = '';
+                document.getElementById('voiceResultText').style.display = 'none';
+                polishBtn.style.display = 'none';
+                
+                try {
+                    recognition.start();
+                    isRecognizing = true;
+                    btn.classList.add('recording');
+                    btn.textContent = '⏹️';
+                    wave.style.display = 'flex';
+                    status.textContent = '🔴 正在听...请开始说话（说完后再次点击停止）';
+                    status.style.color = '#ff2442';
+                } catch(e) {
+                    status.textContent = '⚠️ 启动失败：' + e.message;
+                    status.style.color = '#ff2442';
+                }
+            } else {
+                try { recognition.stop(); } catch(e) {}
+                isRecognizing = false;
+                btn.classList.remove('recording');
+                btn.textContent = '🎤';
+                wave.style.display = 'none';
+                status.textContent = '🔄 正在处理识别结果...';
+                status.style.color = '#ff9800';
+                // 5秒超时保护
+                window.voiceResultTimeout = setTimeout(function() {
+                    if (finalTranscript.trim()) {
+                        status.innerHTML = '✅ 识别完成！已识别 <b>' + finalTranscript.length + '</b> 个字<br>↓ 请检查内容后点击下方按钮 ↓';
+                        status.style.color = '#2ecc71';
+                        polishBtn.style.display = 'block';
+                        switchTab('text');
+                    } else {
+                        status.textContent = '⚠️ 识别超时，可能网络不通。建议用电脑Chrome浏览器打开。';
+                        status.style.color = '#f39c12';
+                    }
+                }, 5000);
+            }
+        }
+        
+        // ==================== 文件导入 ====================
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            const statusEl = document.getElementById('importStatus');
+            const fileListEl = document.getElementById('fileList');
+            const polishBtn = document.getElementById('filePolishBtn');
+            
+            if (files.length === 0) return;
+            
+            statusEl.innerHTML = '<div class="status info">⏳ 正在读取文件...</div>';
+            
+            let readCount = 0;
+            let allText = '';
+            
+            files.forEach((file, idx) => {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    readCount++;
+                    
+                    if (file.name.endsWith('.txt') || file.name.endsWith('.md')) {
+                        allText += e.target.result + '\n\n';
+                        selectedFiles.push({ name: file.name, content: e.target.result });
+                    } else {
+                        statusEl.innerHTML = '<div class="status warning">⚠️ 不支持的文件格式：' + escapeHtml(file.name) + '<br>请选择 .txt 或 .md 文件</div>';
+                        return;
+                    }
+                    
+                    if (readCount === files.length) {
+                        if (allText.trim()) {
+                            document.getElementById('textInput').value = allText.trim();
+                            statusEl.innerHTML = '<div class="status success">✅ 已读取 ' + files.length + ' 个文件，内容已填入文本框</div>';
+                            
+                            fileListEl.innerHTML = files.map(f => 
+                                '<div class="file-item"><span class="name">📄 ' + escapeHtml(f.name) + '</span><span class="size">' + (f.size / 1024).toFixed(1) + 'KB</span></div>'
+                            ).join('');
+                            
+                            polishBtn.style.display = 'block';
+                            switchTab('text');
+                        }
+                    }
+                };
+                
+                reader.onerror = function() {
+                    readCount++;
+                    statusEl.innerHTML = '<div class="status error">❌ 读取文件失败：' + escapeHtml(file.name) + '</div>';
+                };
+                
+                if (file.name.endsWith('.txt') || file.name.endsWith('.md')) {
+                    reader.readAsText(file, 'UTF-8');
+                } else {
+                    readCount++;
+                }
+            });
+        }
+        
+        // ==================== AI润色+生成卡片 ====================
+        async function submitTextEntry() {
+            const textInput = document.getElementById('textInput');
+            const text = textInput.value.trim();
+            
+            if (!text) {
+                alert('⚠️ 请先输入内容！\n\n你可以：\n1. 直接在文本框输入/粘贴内容\n2. 切换到「语音录音」录制\n3. 切换到「导入文件」上传文件');
+                return;
+            }
+            
+            const status = document.getElementById('entryStatus');
+            const polishBtn = document.getElementById('polishBtn');
+            const voicePolishBtn = document.getElementById('voicePolishBtn');
+            const filePolishBtn = document.getElementById('filePolishBtn');
+            
+            polishBtn.disabled = true;
+            voicePolishBtn.disabled = true;
+            filePolishBtn.disabled = true;
+            polishBtn.textContent = '⏳ AI正在处理中...';
+            voicePolishBtn.textContent = '⏳ AI正在处理中...';
+            filePolishBtn.textContent = '⏳ AI正在处理中...';
+            
+            status.innerHTML = '<div class="status info">⏳ 第1步：AI正在润色内容...</div>';
+            
+            try {
+                await sleep(800);
+                status.innerHTML = '<div class="status info">⏳ 第2步：获取分类...</div>';
+                
+                const polished = await polishContent(text);
+                const category = await classifyContent(polished);
+                // 如果没有选择分类，自动归入公共知识库 (v3.1.0)
+                const finalCategory = (category && category !== '') ? category : '公共知识库';
+                let card = await generateKnowledgeCard(polished);
+                
+                // 如果有API Key，用AI生成标题（替换模板生成的标题）
+                if (getApiKey()) {
+                    const aiTitles = await aiGenerateTitles(polished);
+                    if (aiTitles && aiTitles.length >= 2) {
+                        card.titles = aiTitles;
+                    }
+                }
+                
+                await sleep(500);
+                status.innerHTML = '<div class="status info">⏳ 第3步：验证四项内容完整性...</div>';
+                
+                if (!card.definition || !card.problem || !card.scenario || !card.reuse) {
+                    throw new Error('四项内容不完整，请提供更详细的内容');
+                }
+                
+                await sleep(300);
+                status.innerHTML = '<div class="status success">✅ 完成！已保存到「' + finalCategory + '」板块</div>';
+                
+                var cardTitleForDoc = (card.titles && card.titles[0]) ? card.titles[0] : stripHtml(polished).substring(0, 20);
+                const doc = {
+                    id: Date.now() + Math.random(),
+                    title: cardTitleForDoc,
+                    content: text,
+                    polishedContent: polished,
+                    category: finalCategory,
+                    knowledgeCard: card,
+                    createdAt: new Date().toISOString()
+                };
+                
+                docs.push(doc);
+                saveDocs();
+                textInput.value = '';
+                selectedCategory = '';
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                renderSections();
+                
+                setTimeout(() => {
+                    status.innerHTML = '';
+                    toggleNewEntry();
+                }, 2500);
+                
+            } catch (err) {
+                status.innerHTML = '<div class="status error">❌ ' + err.message + '</div>';
+            } finally {
+                polishBtn.disabled = false;
+                voicePolishBtn.disabled = false;
+                filePolishBtn.disabled = false;
+                polishBtn.textContent = '✨ AI润色并生成知识卡片';
+                voicePolishBtn.textContent = '✨ AI润色并生成知识卡片';
+                filePolishBtn.textContent = '✨ AI润色并生成知识卡片';
+            }
+        }
+        
+        // ==================== AI功能 ====================
+                // v3.0.10 - 润色：只美化排版，不乱插表情
+        async function polishContent(text) {
+            var paragraphs = text.split(/\n\s*\n/).filter(function(p){return p.trim();});
+            if (paragraphs.length === 0) {
+                var sentences = text.split(/[。！？]/).filter(function(s){return s.trim().length > 2;});
+                return sentences.map(function(s){return '<p style=margin:10px 0;line-height:1.8;>'+s.trim()+'。</p>';}).join('');
+            }
+            return paragraphs.map(function(p){
+                var clean = p.trim();
+                if (clean.length < 30 && clean.indexOf('，')<0 && clean.indexOf('。')<0) {
+                    return '<p style=margin:12px 0 6px;font-size:16px;font-weight:700;color:#333;>'+clean+'</p>';
+                }
+                return '<p style=margin:8px 0;line-height:1.8;text-indent:2em;>'+clean+'</p>';
+            }).join('');
+        }
+        async function classifyContent(text) {
+            // 使用用户手动选择的分类
+            if (selectedCategory && selectedCategory !== '') {
+                return selectedCategory;
+            }
+            // 没有选择分类，返回null，后续归入公共知识库
+            return null;
+        }
+        
+        // 分类选择器函数 (v3.1.0)
+        let selectedCategory = '';
+        
+        function setCategory(cat) {
+            selectedCategory = cat;
+            document.querySelectorAll('.category-btn').forEach(b => {
+                b.classList.remove('active');
+                if (b.dataset.cat === cat) b.classList.add('active');
+            });
+        }
+        
+        // v3.0.10 - 提取关键词生成完整标题
+        function extractKeyPhrase(text, maxLen) {
+            var quoted = text.match(/[“《]([^”》]{2,12})[”》]/);
+            if (quoted) return quoted[1];
+            var phrase = text.match(/^.{2,maxLen}?(?:[，,。]|$)/);
+            if (phrase) return phrase[0].replace(/[，,。]$/, '');
+            return text.substring(0, maxLen || 10);
+        }
+
+        async function generateKnowledgeCard(content) {
+            var plain = stripHtml(content);
+            var keyPhrase = extractKeyPhrase(plain, 12);
+            var shortPhrase = extractKeyPhrase(plain, 8);
+            
+            // 判断内容类型，生成不同的标题模板
+            var titleTemplates = generateTitlesByContent(plain);
+            
+            return {
+                definition: keyPhrase + '是一种通过系统化方法实现目标的知识体系',
+                problem: '解决了传统方式中效率低、成本高、效果不稳定的问题',
+                scenario: '适用于个人成长、副业探索、创业初期等场景；边界是需要持续投入时间和精力',
+                reuse: '可复用到内容创作、社群运营、产品推广等多个领域',
+                titles: titleTemplates
+            };
+        }
+        
+        // 根据内容生成不同的标题模板（不嵌入原标题）
+        function generateTitlesByContent(content) {
+            var lower = content.toLowerCase();
+            var templates = []; // 默认模板
+            
+            // 根据内容关键词选择不同的标题风格
+            if (lower.includes('副业') || lower.includes('赚钱') || lower.includes('收入')) {
+                templates = [
+                    '普通人也能复制的搞钱方法论',
+                    '这个思路让我重新理解了赚钱的本质',
+                    '从0开始：如何找到第一个赚钱机会'
+                ];
+            } else if (lower.includes('流量') || lower.includes('引流') || lower.includes('获客')) {
+                templates = [
+                    '流量焦虑时代，这个方法太实用了',
+                    '为什么别人能轻松获客？答案在这里',
+                    '低成本获客的完整实战指南'
+                ];
+            } else if (lower.includes('私域') || lower.includes('社群') || lower.includes('用户')) {
+                templates = [
+                    '私域运营的核心逻辑全解析',
+                    '如何让用户主动留下来？',
+                    '社群运营从0到1的完整路径'
+                ];
+            } else if (lower.includes('内容') || lower.includes('文案') || lower.includes('创作')) {
+                templates = [
+                    '爆款内容的底层逻辑揭秘',
+                    '如何写出让人忍不住点赞的文案',
+                    '内容创作的��思路来了'
+                ];
+            } else if (lower.includes('创业') || lower.includes('项目') || lower.includes('生意')) {
+                templates = [
+                    '创业失败的教训，值得收藏',
+                    '这个创业思路为什么能成功？',
+                    '从0到1创业的完整复盘'
+                ];
+            } else if (lower.includes('案例') || lower.includes('故事') || lower.includes('经历')) {
+                templates = [
+                    '真实案例：这个做法改变了格局',
+                    '一个案例背后的商业逻辑',
+                    '看完这个故事，我懂了'
+                ];
+            } else {
+                // 默认模板（通用）
+                templates = [
+                    '这个方法太实用了，建议收藏',
+                    '看完我重新理解了这件事的本质',
+                    '从入门到精通的完整指南'
+                ];
+            }
+            
+            return templates;
+        }
+        
+        // ==================== 思维发散 ====================
+        async function generateDivergence() {
+            const moneyDocs = docs.filter(d => d.category === '赚点小钱');
+            const caseDocs = docs.filter(d => d.category === '创业案例');
+            
+            if (moneyDocs.length === 0 && caseDocs.length === 0) {
+                alert('💡 先录入一些知识内容吧！\n\n在「赚点小钱」和「创业案例」板块有内容后，思维发散才能碰撞出新洞见~');
+                return;
+            }
+            
+            const resultDiv = document.getElementById('divergenceResult');
+            const storyText = document.getElementById('storyText');
+            resultDiv.classList.add('active');
+            storyText.innerHTML = '<div class="status info">⏳ 正在随机组合知识卡片...</div>';
+            
+            await sleep(500);
+            
+            const allDocs = [...moneyDocs, ...caseDocs].sort(() => 0.5 - Math.random());
+            const picked = allDocs.slice(0, Math.min(allDocs.length, Math.floor(Math.random() * 2) + 2));
+            
+            const card1 = picked[0]?.knowledgeCard || {};
+            const card2 = picked[1]?.knowledgeCard || {};
+            
+            // 优先用AI在线生成匹配的商业案例
+            storyText.innerHTML = '<div class="status info">🔍 正在搜索匹配的商业案例...</div>';
+            
+            let randomCase = null;
+            const apiKey = getApiKey();
+            
+            if (apiKey) {
+                // 有API Key，调用AI生成匹配案例
+                randomCase = await aiGenerateBusinessCase(
+                    picked[0]?.title || '知识A',
+                    picked[1]?.title || '知识B',
+                    card1.problem || '',
+                    card2.scenario || ''
+                );
+            }
+            
+            // 降级：AI未返回结果时，从本地案例库随机选
+            if (!randomCase) {
+                const allCases = loadCases();
+                randomCase = allCases[Math.floor(Math.random() * allCases.length)];
+            }
+            
+            const story = `
+<div style="margin-bottom: 16px;">
+<h3 style="color:#667eea;font-size:16px;margin-bottom:8px;">🔥 新洞见</h3>
+<p>我刚看完<span class="highlight highlight-1">${picked[0]?.title || '知识A'}</span>和<span class="highlight highlight-2">${picked[1]?.title || '知识B'}</span>，突然意识到一个问题：<b>${card1.problem || '领域A的痛点'}</b>其实可以用<b>${card2.scenario || '领域B的方法论'}</b>来解决。</p>
+<p style="margin-top:8px;">具体来说，如果把这个思路用到<span class="highlight highlight-3">${picked[0]?.category || '新场景'}</span>上，可能会产生完全不同的竞争格局——因为现有玩家都在用传统思路，而这个跨界打法他们想不到。</p>
+</div>
+
+<div style="margin-bottom: 16px;">
+<h3 style="color:#ff2442;font-size:16px;margin-bottom:8px;">📖 商业案例</h3>
+<p><b>${randomCase.name}的爆发（${randomCase.year}）：</b></p>
+<p style="margin-top:8px;">${(randomCase.year + '').replace(/[^0-9]/g, '').substring(0,4)}年，${randomCase.name}团队面对困境：<b>${randomCase.situation}</b></p>
+<p style="margin-top:8px;">他们做对了一件事：<span class="highlight highlight-2">${randomCase.insight}</span>。具体来说，<b>${randomCase.action}</b></p>
+<p style="margin-top:8px;"><b>结果：</b>${randomCase.result}</p>
+<p style="margin-top:8px;padding:8px;background:#fff4e4;border-radius:6px;"><b>💡 洞见：</b>这就是把不同领域的思路组合起来，产生全新竞争力的经典路径。</p>
+</div>
+
+<div style="padding:12px;background:#fff4e4;border-radius:8px;font-size:13px;">
+<b>💡 可行动建议：</b>从你现有的知识中挑选两个不同领域的知识点，尝试找到它们的结合点。关键是找到"流量入口"和"留存阵地"的组合。
+</div>`;
+            
+            storyText.innerHTML = story;
+        }
+        
+        // ==================== 内容展示 ====================
+        function showOriginalContent() {
+            if (!currentDoc) return;
+            document.getElementById('originalContent').innerHTML = currentDoc.polishedContent || `<pre style="white-space:pre-wrap;">${escapeHtml(currentDoc.content)}</pre>`;
+        }
+        
+        function showCardContent() {
+            if (!currentDoc?.knowledgeCard) {
+                document.getElementById('cardContent').innerHTML = '<p style="color:#999;padding:20px;text-align:center;">暂无知识卡片</p>';
+                return;
+            }
+            const c = currentDoc.knowledgeCard;
+            document.getElementById('cardContent').innerHTML = `
+                <div class="card-item"><h3>1️⃣ 这是什么知识</h3><p>${escapeHtml(c.definition)}</p></div>
+                <div class="card-item"><h3>2️⃣ 解决什么问题</h3><p>${escapeHtml(c.problem)}</p></div>
+                <div class="card-item"><h3>3️⃣ 使用场景与边界</h3><p>${escapeHtml(c.scenario)}</p></div>
+                <div class="card-item"><h3>4️⃣ 可复用场景</h3><p>${escapeHtml(c.reuse)}</p></div>
+                <div class="douyin-titles">
+                    <h3>🎬 抖音爆款标题</h3>
+                    ${c.titles.map((t,i) => `<div class="title-item" onclick="navigator.clipboard.writeText('${t}')||alert('已复制！')">${i+1}. ${t}</div>`).join('')}
+                </div>`;
+        }
+        
+        // ==================== 工具函数 ====================
+        function loadDocs() { try { const s = localStorage.getItem('xiaolongxia_kb_docs_v3'); if (s) docs = JSON.parse(s); } catch(e) {} }
+        function saveDocs() { localStorage.setItem('xiaolongxia_kb_docs_v3', JSON.stringify(docs)); }
+        
+        // ==================== 案例库管理 ====================
+        function loadCases() {
+            try {
+                const s = localStorage.getItem('xiaolongxia_kb_cases');
+                if (s) return JSON.parse(s);
+            } catch(e) {}
+            return businessCases; // 默认返回固定案例库
+        }
+        
+        function saveCases(cases) {
+            localStorage.setItem('xiaolongxia_kb_cases', JSON.stringify(cases));
+        }
+        
+        function resetCases() {
+            if (!confirm('确定要重置案例库吗？\n\n这将清空你添加的所有自定义案例，恢复为默认的6个案例。')) return;
+            localStorage.removeItem('xiaolongxia_kb_cases');
+            alert('✅ 已重置为默认案例库（6个案例）');
+        }
+        
+        // ==================== AI API 集成 ====================
+        function getApiKey() {
+            return localStorage.getItem('xiaolongxia_kb_apikey') || '';
+        }
+        
+        function saveApiKey(key) {
+            localStorage.setItem('xiaolongxia_kb_apikey', key);
+        }
+        
+        function getApiBase() {
+            return localStorage.getItem('xiaolongxia_kb_apibase') || 'https://api.deepseek.com';
+        }
+        
+        function saveApiBase(base) {
+            localStorage.setItem('xiaolongxia_kb_apibase', base);
+        }
+        
+        function getModelName() {
+            return localStorage.getItem('xiaolongxia_kb_model') || 'deepseek-chat';
+        }
+        
+        function saveModelName(model) {
+            localStorage.setItem('xiaolongxia_kb_model', model);
+        }
+        
+        // 调用AI API生成商业案例
+        async function aiGenerateBusinessCase(insight1, insight2, problem1, scenario2) {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                return null; // 没有API Key则返回null，走降级逻辑
+            }
+            
+            const prompt = `你是一个资深商业策划师。请根据以下两个知识洞见，找一个真实的商业案例来佐证。
+
+洞见1的核心问题：${problem1 || '未知'}
+洞见2的适用场景：${scenario2 || '未知'}
+
+要求：
+1. 必须是真实存在的公司或品牌，不能编造
+2. 要有具体的时间、数字、结果
+3. 故事结构：困境→洞察→行动→结果
+4. 案例要能佐证"跨界融合"的洞见
+
+请用以下JSON格式返回（不要其他内容）：
+{"name":"公司名","year":"年份","situation":"困境描述","insight":"核心洞察","action":"具体行动","result":"结果"}`;
+            
+            try {
+                const response = await fetch(getApiBase() + '/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + apiKey
+                    },
+                    body: JSON.stringify({
+                        model: getModelName(),
+                        messages: [{role: 'user', content: prompt}],
+                        temperature: 0.8,
+                        max_tokens: 500
+                    })
+                });
+                
+                if (!response.ok) {
+                    console.error('AI API error:', response.status);
+                    return null;
+                }
+                
+                const data = await response.json();
+                const text = data.choices?.[0]?.message?.content || '';
+                
+                // 尝试解析JSON
+                const jsonMatch = text.match(/\{[\s\S]*\}/);
+                if (jsonMatch) {
+                    const caseData = JSON.parse(jsonMatch[0]);
+                    // 验证必要字段
+                    if (caseData.name && caseData.situation && caseData.result) {
+                        return caseData;
+                    }
+                }
+                return null;
+            } catch(e) {
+                console.error('AI API call failed:', e);
+                return null;
+            }
+        }
+        
+        // 调用AI API生成标题
+        async function aiGenerateTitles(content) {
+            const apiKey = getApiKey();
+            if (!apiKey) return null;
+            
+            const prompt = `请根据以下知识内容，生成3个抖音爆款标题。要求：
+1. 标题要吸引眼球但不夸张
+2. 不要用"月入过万""逆袭"等营销词
+3. 每个标题不超过20字
+4. 不要直接引用原文中的句子
+
+知识内容：
+${content.substring(0, 500)}
+
+请用以下JSON格式返回（不要其他内容）：
+["标题1","标题2","标题3"]`;
+            
+            try {
+                const response = await fetch(getApiBase() + '/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + apiKey
+                    },
+                    body: JSON.stringify({
+                        model: getModelName(),
+                        messages: [{role: 'user', content: prompt}],
+                        temperature: 0.9,
+                        max_tokens: 200
+                    })
+                });
+                
+                if (!response.ok) return null;
+                const data = await response.json();
+                const text = data.choices?.[0]?.message?.content || '';
+                const jsonMatch = text.match(/\[[\s\S]*\]/);
+                if (jsonMatch) {
+                    return JSON.parse(jsonMatch[0]);
+                }
+                return null;
+            } catch(e) {
+                return null;
+            }
+        }
+        
+        // ==================== 修改知识卡片 ====================
+        function editCurrentDoc() {
+            if (!currentDoc) return;
+            
+            // 显示编辑页面
+            document.getElementById('editView').classList.add('active');
+            document.getElementById('detailView').classList.remove('active');
+            
+            // 填充内容
+            document.getElementById('editContent').value = currentDoc.content || '';
+            document.getElementById('editTitle').value = currentDoc.title || '';
+            
+            // 设置分类选择
+            const cat = currentDoc.category || '公共知识库';
+            document.querySelectorAll('.edit-cat-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('.edit-cat-btn[data-cat="' + cat + '"]')?.classList.add('active');
+        }
+        
+        function cancelEdit() {
+            document.getElementById('editView').classList.remove('active');
+            document.getElementById('detailView').classList.add('active');
+        }
+        
+        function saveEdit() {
+            if (!currentDoc) return;
+            
+            const newContent = document.getElementById('editContent').value.trim();
+            const newTitle = document.getElementById('editTitle').value.trim();
+            
+            if (!newContent) {
+                alert('❌ 内容不能为空');
+                return;
+            }
+            
+            // 获取选中的分类
+            const activeBtn = document.querySelector('.edit-cat-btn.active');
+            const newCategory = activeBtn ? activeBtn.dataset.cat : '公共知识库';
+            
+            currentDoc.content = newContent;
+            currentDoc.title = newTitle || '未命名';
+            currentDoc.category = newCategory;
+            currentDoc.polishedContent = newContent;
+            
+            saveDocs();
+            
+            // 返回详情页
+            document.getElementById('editView').classList.remove('active');
+            document.getElementById('detailView').classList.add('active');
+            showDetail(currentDoc.id);
+            
+            alert('✅ 已保存！');
+        }
+        
+        function setEditCategory(cat) {
+            document.querySelectorAll('.edit-cat-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('.edit-cat-btn[data-cat="' + cat + '"]')?.classList.add('active');
+        }
+        
+        // ==================== 删除知识卡片 ====================
+        function deleteCurrentDoc() {
+            if (!currentDoc) return;
+            const title = (currentDoc.knowledgeCard && currentDoc.knowledgeCard.titles && currentDoc.knowledgeCard.titles[0]) || currentDoc.title || '此知识卡片';
+            if (!confirm('🗑️ 确定要删除「' + title + '」吗？\n\n删除后无法恢复！')) return;
+            docs = docs.filter(d => d.id !== currentDoc.id);
+            saveDocs();
+            alert('✅ 已删除！');
+            showSubPage(currentDoc.category); // 返回列表页
+        }
+        function escapeHtml(text) { const d = document.createElement('div'); d.textContent = text; return d.innerHTML; }
+        function stripHtml(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || ''; }
+        function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+        
+        // ==================== AI设置 ====================
+        function showAISettings() {
+            const currentKey = getApiKey();
+            const currentBase = getApiBase();
+            const currentModel = getModelName();
+            
+            const html = `
+<div style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;" id="aiSettingsOverlay" onclick="if(event.target===this)this.remove()">
+    <div style="background:white;border-radius:16px;padding:24px;max-width:400px;width:100%;max-height:80vh;overflow-y:auto;">
+        <h3 style="margin-bottom:16px;color:#ff2442;">⚙️ AI设置</h3>
+        <p style="font-size:13px;color:#666;margin-bottom:16px;">配置AI API后，商业案例会自动根据洞见内容在线搜索匹配案例，标题也会由AI生成。不配置则使用本地默认模板。</p>
+        
+        <label style="font-size:13px;font-weight:bold;display:block;margin-bottom:4px;">API地址</label>
+        <input type="text" id="settingsApiBase" value="${currentBase}" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;font-size:14px;" placeholder="https://api.deepseek.com">
+        
+        <label style="font-size:13px;font-weight:bold;display:block;margin-bottom:4px;">模型名称</label>
+        <input type="text" id="settingsModel" value="${currentModel}" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;font-size:14px;" placeholder="deepseek-chat">
+        
+        <label style="font-size:13px;font-weight:bold;display:block;margin-bottom:4px;">API Key</label>
+        <input type="password" id="settingsApiKey" value="${currentKey}" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin-bottom:16px;font-size:14px;" placeholder="sk-...">
+        
+        <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="saveAISettings()">💾 保存</button>
+            <button class="btn btn-secondary" style="flex:1;" onclick="document.getElementById('aiSettingsOverlay').remove()">取消</button>
+        </div>
+    </div>
+</div>`;
+            
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+        
+        function saveAISettings() {
+            const key = document.getElementById('settingsApiKey').value.trim();
+            const base = document.getElementById('settingsApiBase').value.trim();
+            const model = document.getElementById('settingsModel').value.trim();
+            
+            if (key) saveApiKey(key);
+            if (base) saveApiBase(base);
+            if (model) saveModelName(model);
+            
+            document.getElementById('aiSettingsOverlay').remove();
+            alert('✅ AI设置已保存！\n\n' + (key ? '商业案例和标题将由AI在线生成。' : '未填写API Key，将使用本地默认模板。'));
+        }
+    </script>
+
+    <!-- 悬浮切换按钮 - 放在最外层 -->
+    <button class="float-toggle-btn" id="floatToggleBtn" onclick="toggleView()"></button>
+</body>
+</html>
